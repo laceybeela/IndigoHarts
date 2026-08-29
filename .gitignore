@@ -36,7 +36,10 @@ coverage/
 
 # Credentials
 twilio-creds.txt
+supabase-creds.txt
 
 # Misc
 *.log
 *.tsbuildinfo
+.vercel
+.env*

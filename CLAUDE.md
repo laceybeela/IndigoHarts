@@ -86,6 +86,20 @@ pnpm db:types         # Regenerate database types from Supabase
 - Use existing UI components from `apps/web/src/components/ui/` or `apps/mobile/src/components/ui/`
 
 ## Launch Checklist
+- [x] Set up production Supabase database (migrations + Edge Functions deployed)
+- [x] Set up SMS (Twilio integration code in Edge Functions)
+- [x] EAS Build config (eas.json) + iOS ATS security fix
 - [x] Privacy Policy & Terms of Service
 - [x] Disable self-signup in Supabase
-- [x] EAS Build config + iOS ATS security fix (EAS secrets set on @laceybeela/indigo-harts)
+- [x] Deploy website via Vercel (https://indigo-harts-admin-q70o3zexr-lacey-smiths-projects-f4c5be95.vercel.app)
+- [x] Create Sarah's admin user in production DB
+- [x] Set Twilio secrets in Supabase Edge Functions
+- [x] Database table GRANT permissions (migration 17 applied to production)
+- [x] Fix SMS template preview (field name mismatch bug)
+- [x] Add property photos to mobile job detail screen
+- [ ] Twilio A2P 10DLC campaign approval (rejected - needs resubmission with proper consent flow)
+- [x] Purchase domain + configure custom domain on Vercel
+- [ ] Register Google Play developer account
+- [ ] Apple Developer Account + App Store submission
+- [ ] EAS preview/production build for mobile app
+- [ ] Set production Supabase URL in EAS secrets for mobile builds

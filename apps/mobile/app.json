@@ -8,6 +8,8 @@
     "scheme": "indigoharts",
     "userInterfaceStyle": "light",
     "splash": {
+      "image": "./assets/icon.png",
+      "resizeMode": "contain",
       "backgroundColor": "#FAFAF7"
     },
     "ios": {
@@ -21,6 +23,7 @@
     },
     "android": {
       "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#FAFAF7"
       },
       "package": "com.indigoharts.app"
@@ -32,7 +35,8 @@
     },
     "plugins": [
       "expo-router",
-      "expo-dev-client"
+      "expo-dev-client",
+      "expo-font"
     ]
   }
 }

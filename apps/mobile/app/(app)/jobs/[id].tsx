@@ -1,6 +1,7 @@
-import { View, Text, ScrollView, Alert } from 'react-native';
+import { View, Text, ScrollView, Alert, Image, Dimensions } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { useCleaningJob, useUpdateJobStatus } from '@indigo-harts/hooks';
+import { useCleaningJob, useUpdateJobStatus, useAuth } from '@indigo-harts/hooks';
+import { getPropertyPhotoUrl } from '@indigo-harts/services';
 import { JobStatus, type JobChecklistItem } from '@indigo-harts/types';
 import {
   ScreenHeader,
@@ -43,15 +44,19 @@ function InfoRow({ label, value }: { label: string; value: string | null | undef
   );
 }
 
+const PHOTO_SIZE = Dimensions.get('window').width * 0.6;
+
 export default function JobDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: job, isLoading } = useCleaningJob(id);
+  const { client } = useAuth();
   const updateStatus = useUpdateJobStatus();
   const toggleItem = useToggleChecklistItem();
 
   if (isLoading || !job) return <LoadingSpinner />;
 
   const property = job.property;
+  const photos = (property?.photos ?? []) as Array<{ id: string; storage_path: string; caption?: string | null }>;
   const checklists = (job.job_checklists ?? []) as Array<{ id: string; checklist_name: string; items: JobChecklistItem[] }>;
   const isInProgress = job.status === JobStatus.InProgress;
 
@@ -154,6 +159,35 @@ export default function JobDetailScreen() {
                 </Text>
               </View>
             )}
+          </Card>
+        )}
+
+        {/* Property Photos */}
+        {photos.length > 0 && (
+          <Card className="mt-4">
+            <Text className="mb-3 font-poppins-semibold text-base text-gray-900">
+              Property Photos
+            </Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 12 }}
+            >
+              {photos.map((photo) => (
+                <View key={photo.id}>
+                  <Image
+                    source={{ uri: getPropertyPhotoUrl(client, photo.storage_path) }}
+                    style={{ width: PHOTO_SIZE, height: PHOTO_SIZE, borderRadius: 12 }}
+                    resizeMode="cover"
+                  />
+                  {photo.caption && (
+                    <Text className="mt-1 font-poppins-regular text-xs text-gray-500">
+                      {photo.caption}
+                    </Text>
+                  )}
+                </View>
+              ))}
+            </ScrollView>
           </Card>
         )}
 

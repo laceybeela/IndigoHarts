@@ -19,7 +19,7 @@ export async function getCleaningJobs(client: SupabaseClient, filters?: { status
 export async function getCleaningJobById(client: SupabaseClient, id: string) {
   const { data, error } = await client
     .from('cleaning_jobs')
-    .select('*, property:properties(*), stay:stays(*, guest:guests(*)), assigned_employee:users!assigned_employee_id(*), job_checklists(*, items:job_checklist_items(*))')
+    .select('*, property:properties(*, photos:property_photos(*)), stay:stays(*, guest:guests(*)), assigned_employee:users!assigned_employee_id(*), job_checklists(*, items:job_checklist_items(*))')
     .eq('id', id)
     .single();
   if (error) throw error;

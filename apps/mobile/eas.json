@@ -18,16 +18,15 @@
     },
     "production": {
       "autoIncrement": true,
-      "channel": "production"
+      "channel": "production",
+      "env": {
+        "NPM_CONFIG_NODE_LINKER": "hoisted"
+      }
     }
   },
   "submit": {
     "production": {
-      "ios": {
-        "appleId": "",
-        "ascAppId": "",
-        "appleTeamId": ""
-      }
+      "android": {}
     }
   }
 }

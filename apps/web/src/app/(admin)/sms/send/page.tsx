@@ -48,8 +48,8 @@ export default function SendSmsPage() {
         templateId,
         stayId,
       });
-      setValue('message_body', result.message);
-      setValue('recipient_phone', result.recipientPhone);
+      setValue('message_body', result.resolved_message);
+      setValue('recipient_phone', result.recipient_phone);
       setResolved(true);
       toast.success('Template resolved');
     } catch {

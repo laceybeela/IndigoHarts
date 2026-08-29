@@ -75,7 +75,7 @@ export function useResolveSmsTemplate() {
         body: { templateId, stayId },
       });
       if (error) throw error;
-      return data as { message: string; recipientPhone: string };
+      return data as { resolved_message: string; recipient_phone: string };
     },
   });
 }
