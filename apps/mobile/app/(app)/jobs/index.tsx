@@ -62,6 +62,14 @@ function JobCard({ job }: { job: CleaningJobWithRelations }) {
           <StatusBadge status={job.status} />
         </View>
 
+        {(job as CleaningJobWithRelations & { is_same_day_turnover?: boolean }).is_same_day_turnover && (
+          <View className="mt-2 self-start rounded-full bg-orange-100 px-2.5 py-0.5">
+            <Text className="font-poppins-medium text-xs text-orange-700">
+              Same-Day Turnover
+            </Text>
+          </View>
+        )}
+
         {job.stay?.guest && (
           <Text className="mt-2 font-poppins-regular text-sm text-gray-600">
             Guest: {job.stay.guest.first_name} {job.stay.guest.last_name}

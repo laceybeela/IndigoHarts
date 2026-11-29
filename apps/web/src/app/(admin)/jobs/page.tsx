@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCleaningJobs } from '@indigo-harts/hooks';
 import { useEmployees } from '@/hooks/use-employees';
@@ -30,19 +30,44 @@ export default function JobsPage() {
   if (dateFilter) filters.date = dateFilter;
   if (employeeFilter) filters.employeeId = employeeFilter;
 
-  const { data: jobs = [], isLoading } = useCleaningJobs(
+  const { data: rawJobs = [], isLoading } = useCleaningJobs(
     Object.keys(filters).length > 0 ? filters : undefined
   );
   const { data: employees = [] } = useEmployees();
+
+  // When showing all jobs, sort active statuses above completed
+  const jobs = useMemo(() => {
+    if (statusFilter) return rawJobs;
+    const priority: Record<string, number> = {
+      in_progress: 0,
+      accepted: 1,
+      assigned: 2,
+      declined: 3,
+      completed: 4,
+    };
+    return [...rawJobs].sort((a, b) => {
+      const pa = priority[a.status] ?? 3;
+      const pb = priority[b.status] ?? 3;
+      if (pa !== pb) return pa - pb;
+      return a.scheduled_date.localeCompare(b.scheduled_date);
+    });
+  }, [rawJobs, statusFilter]);
 
   const columns: Column<CleaningJobWithRelations>[] = [
     {
       key: 'property',
       header: 'Property',
       render: (j) => (
-        <span className="font-medium text-gray-900">
-          {j.property?.name || '—'}
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="font-medium text-gray-900">
+            {j.property?.name || '—'}
+          </span>
+          {(j as CleaningJobWithRelations & { is_same_day_turnover?: boolean }).is_same_day_turnover && (
+            <span className="inline-flex items-center rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-700">
+              Same-Day Turnover
+            </span>
+          )}
+        </div>
       ),
     },
     {

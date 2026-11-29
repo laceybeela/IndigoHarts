@@ -9,3 +9,4 @@ export * from './employee-availability';
 export * from './sms';
 export * from './storage';
 export * from './property-photos';
+export * from './monthly-tasks';

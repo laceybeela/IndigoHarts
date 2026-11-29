@@ -48,6 +48,8 @@ export function AuthProvider({
       } else {
         setState({ session: null, user: null, isLoading: false, isAdmin: false });
       }
+    }).catch(() => {
+      setState({ session: null, user: null, isLoading: false, isAdmin: false });
     });
 
     const { data: { subscription } } = client.auth.onAuthStateChange(

@@ -1,8 +1,10 @@
-import { View, Text, ScrollView, Alert, Image, Dimensions } from 'react-native';
+import { useState } from 'react';
+import { View, Text, ScrollView, Alert, Image, Dimensions, Pressable } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { useCleaningJob, useUpdateJobStatus, useAuth } from '@indigo-harts/hooks';
+import { useCleaningJob, useUpdateJobStatus, useDeclineJob, useAuth } from '@indigo-harts/hooks';
 import { getPropertyPhotoUrl } from '@indigo-harts/services';
 import { JobStatus, type JobChecklistItem } from '@indigo-harts/types';
+import ImageViewing from 'react-native-image-viewing';
 import {
   ScreenHeader,
   Card,
@@ -51,7 +53,10 @@ export default function JobDetailScreen() {
   const { data: job, isLoading } = useCleaningJob(id);
   const { client } = useAuth();
   const updateStatus = useUpdateJobStatus();
+  const decline = useDeclineJob();
   const toggleItem = useToggleChecklistItem();
+  const [lightboxVisible, setLightboxVisible] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(0);
 
   if (isLoading || !job) return <LoadingSpinner />;
 
@@ -81,14 +86,31 @@ export default function JobDetailScreen() {
     }
   };
 
+  const handleDecline = () => {
+    Alert.alert(
+      'Decline Job',
+      'Are you sure you want to decline this job? The admin will be notified.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Decline',
+          style: 'destructive',
+          onPress: () => decline.mutate({ id: job.id }),
+        },
+      ]
+    );
+  };
+
   const statusAction = {
     [JobStatus.Assigned]: { title: 'Accept Job', variant: 'primary' as const },
     [JobStatus.Accepted]: { title: 'Start Cleaning', variant: 'accent' as const },
     [JobStatus.InProgress]: { title: 'Mark Complete', variant: 'primary' as const },
     [JobStatus.Completed]: null,
+    [JobStatus.Declined]: null,
   };
 
   const action = statusAction[job.status as JobStatus];
+  const canDecline = job.status === JobStatus.Assigned;
 
   return (
     <View className="flex-1 bg-warm-white">
@@ -96,18 +118,44 @@ export default function JobDetailScreen() {
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
         {/* Status Action */}
         {action ? (
-          <Button
-            title={action.title}
-            variant={action.variant}
-            onPress={handleStatusAction}
-            loading={updateStatus.isPending}
-            fullWidth
-          />
-        ) : (
+          <View className={canDecline ? 'gap-2' : ''}>
+            <Button
+              title={action.title}
+              variant={action.variant}
+              onPress={handleStatusAction}
+              loading={updateStatus.isPending}
+              fullWidth
+            />
+            {canDecline && (
+              <Button
+                title="Decline Job"
+                variant="ghost"
+                onPress={handleDecline}
+                loading={decline.isPending}
+                fullWidth
+              />
+            )}
+          </View>
+        ) : job.status === JobStatus.Completed ? (
           <View className="items-center rounded-[16px] bg-green-50 px-4 py-4">
             <Text className="text-2xl">✅</Text>
             <Text className="mt-1 font-poppins-semibold text-base text-green-700">
               Job Completed
+            </Text>
+          </View>
+        ) : (
+          <View className="items-center rounded-[16px] bg-red-50 px-4 py-4">
+            <Text className="mt-1 font-poppins-semibold text-base text-red-700">
+              Job Declined
+            </Text>
+          </View>
+        )}
+
+        {/* Same-Day Turnover Badge */}
+        {(job as Record<string, unknown>).is_same_day_turnover && (
+          <View className="mt-4 items-center rounded-[12px] bg-orange-50 px-4 py-2.5">
+            <Text className="font-poppins-semibold text-sm text-orange-700">
+              Same-Day Turnover
             </Text>
           </View>
         )}
@@ -173,8 +221,14 @@ export default function JobDetailScreen() {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ gap: 12 }}
             >
-              {photos.map((photo) => (
-                <View key={photo.id}>
+              {photos.map((photo, index) => (
+                <Pressable
+                  key={photo.id}
+                  onPress={() => {
+                    setLightboxIndex(index);
+                    setLightboxVisible(true);
+                  }}
+                >
                   <Image
                     source={{ uri: getPropertyPhotoUrl(client, photo.storage_path) }}
                     style={{ width: PHOTO_SIZE, height: PHOTO_SIZE, borderRadius: 12 }}
@@ -185,11 +239,18 @@ export default function JobDetailScreen() {
                       {photo.caption}
                     </Text>
                   )}
-                </View>
+                </Pressable>
               ))}
             </ScrollView>
           </Card>
         )}
+
+        <ImageViewing
+          images={photos.map((p) => ({ uri: getPropertyPhotoUrl(client, p.storage_path) }))}
+          imageIndex={lightboxIndex}
+          visible={lightboxVisible}
+          onRequestClose={() => setLightboxVisible(false)}
+        />
 
         {/* Checklists */}
         {checklists.map((checklist) => {

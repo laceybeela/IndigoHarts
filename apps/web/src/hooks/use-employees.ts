@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@indigo-harts/hooks';
-import { getUsers, getEmployees, updateUser } from '@indigo-harts/services';
+import { getUsers, getEmployees, getUserById, updateUser } from '@indigo-harts/services';
+import type { UpdateUser } from '@indigo-harts/types';
 
 const STALE_TIME = 2 * 60 * 1000;
 
@@ -42,6 +43,30 @@ export function useCreateEmployee() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['employees'] });
+      qc.invalidateQueries({ queryKey: ['users'] });
+    },
+  });
+}
+
+export function useEmployee(id: string) {
+  const { client } = useAuth();
+  return useQuery({
+    queryKey: ['employees', id],
+    queryFn: () => getUserById(client, id),
+    staleTime: STALE_TIME,
+    enabled: !!id,
+  });
+}
+
+export function useUpdateEmployee() {
+  const { client } = useAuth();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: UpdateUser }) =>
+      updateUser(client, id, data),
+    onSuccess: (_data, variables) => {
+      qc.invalidateQueries({ queryKey: ['employees'] });
+      qc.invalidateQueries({ queryKey: ['employees', variables.id] });
       qc.invalidateQueries({ queryKey: ['users'] });
     },
   });

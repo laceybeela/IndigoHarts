@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { useProperty } from '@indigo-harts/hooks';
+import { useProperty, useDeactivateProperty } from '@indigo-harts/hooks';
 import { PageHeader } from '@/components/ui/page-header';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -14,8 +14,9 @@ import {
   useDeletePropertyPhoto,
   usePropertyPhotoUrl,
 } from '@/hooks/use-property-photos';
-import { Home, Wifi, Key, ClipboardList, Camera, Trash2, X } from 'lucide-react';
+import { Home, Wifi, Key, ClipboardList, Camera, Trash2, X, Power, CalendarCheck } from 'lucide-react';
 import Link from 'next/link';
+import { toast } from 'sonner';
 
 function PhotoGrid({ propertyId }: { propertyId: string }) {
   const { data: photos, isLoading } = usePropertyPhotos(propertyId);
@@ -137,6 +138,19 @@ export default function PropertyDetailPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { data: property, isLoading } = useProperty(id);
+  const deactivate = useDeactivateProperty();
+  const [showDeactivateConfirm, setShowDeactivateConfirm] = useState(false);
+
+  const handleDeactivate = async () => {
+    try {
+      await deactivate.mutateAsync(id);
+      toast.success('Property deactivated');
+      router.push('/properties');
+    } catch {
+      toast.error('Failed to deactivate property');
+    }
+    setShowDeactivateConfirm(false);
+  };
 
   if (isLoading) return <LoadingSpinner className="min-h-[60vh]" />;
   if (!property) return <p className="text-gray-500">Property not found.</p>;
@@ -154,9 +168,25 @@ export default function PropertyDetailPage() {
                 Checklists
               </Button>
             </Link>
+            <Link href={`/properties/${id}/monthly-tasks`}>
+              <Button variant="secondary">
+                <CalendarCheck className="mr-2 h-4 w-4" />
+                Monthly Tasks
+              </Button>
+            </Link>
             <Button onClick={() => router.push(`/properties/${id}/edit`)}>
               Edit
             </Button>
+            {property.is_active && (
+              <Button
+                variant="ghost"
+                onClick={() => setShowDeactivateConfirm(true)}
+                className="text-red-600 hover:bg-red-50 hover:text-red-700"
+              >
+                <Power className="mr-2 h-4 w-4" />
+                Deactivate
+              </Button>
+            )}
           </div>
         }
       />
@@ -237,6 +267,36 @@ export default function PropertyDetailPage() {
 
         <PhotoGrid propertyId={id} />
       </div>
+
+      {/* Deactivate Confirmation Dialog */}
+      {showDeactivateConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="mx-4 w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+            <h3 className="text-lg font-semibold text-gray-900">
+              Deactivate Property
+            </h3>
+            <p className="mt-2 text-sm text-gray-600">
+              Are you sure you want to deactivate <strong>{property.name}</strong>?
+              It will no longer appear in active property lists. This can be reversed
+              by editing the property later.
+            </p>
+            <div className="mt-4 flex justify-end gap-2">
+              <Button
+                variant="ghost"
+                onClick={() => setShowDeactivateConfirm(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleDeactivate}
+                className="bg-red-600 text-white hover:bg-red-700"
+              >
+                {deactivate.isPending ? 'Deactivating...' : 'Deactivate'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

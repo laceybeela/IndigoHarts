@@ -5,6 +5,7 @@ import {
   getPropertyById,
   createProperty,
   updateProperty,
+  deactivateProperty,
 } from '@indigo-harts/services';
 import type { CreateProperty, UpdateProperty } from '@indigo-harts/types';
 
@@ -52,6 +53,17 @@ export function useUpdateProperty() {
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['properties'] });
       queryClient.invalidateQueries({ queryKey: ['properties', variables.id] });
+    },
+  });
+}
+
+export function useDeactivateProperty() {
+  const { client } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => deactivateProperty(client, id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['properties'] });
     },
   });
 }

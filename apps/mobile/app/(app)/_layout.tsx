@@ -1,9 +1,11 @@
 import { Redirect, Tabs } from 'expo-router';
 import { View, ActivityIndicator, Text } from 'react-native';
 import { useAuth } from '@indigo-harts/hooks';
+import { usePushNotifications } from '@/hooks/use-push-notifications';
 
 export default function AppLayout() {
   const { user, isLoading } = useAuth();
+  usePushNotifications();
 
   if (isLoading) {
     return (
@@ -48,6 +50,15 @@ export default function AppLayout() {
           title: 'History',
           tabBarIcon: ({ color }) => (
             <Text style={{ color, fontSize: 20 }}>{'\u2705'}</Text>
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="monthly-tasks"
+        options={{
+          title: 'Monthly',
+          tabBarIcon: ({ color }) => (
+            <Text style={{ color, fontSize: 20 }}>{'\uD83D\uDD04'}</Text>
           ),
         }}
       />

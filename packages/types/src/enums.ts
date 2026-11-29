@@ -15,6 +15,7 @@ export enum JobStatus {
   Accepted = 'accepted',
   InProgress = 'in_progress',
   Completed = 'completed',
+  Declined = 'declined',
 }
 
 export enum SmsStatus {

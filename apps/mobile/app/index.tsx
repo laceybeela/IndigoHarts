@@ -1,16 +1,20 @@
+import { useEffect } from 'react';
 import { Redirect } from 'expo-router';
-import { View, ActivityIndicator } from 'react-native';
+import * as SplashScreen from 'expo-splash-screen';
 import { useAuth } from '@indigo-harts/hooks';
 
 export default function IndexScreen() {
   const { user, isLoading } = useAuth();
 
+  useEffect(() => {
+    if (!isLoading) {
+      SplashScreen.hideAsync();
+    }
+  }, [isLoading]);
+
   if (isLoading) {
-    return (
-      <View className="flex-1 items-center justify-center bg-warm-white">
-        <ActivityIndicator size="large" color="#7D9132" />
-      </View>
-    );
+    // Keep returning null while loading — the native splash screen stays visible
+    return null;
   }
 
   if (user) {

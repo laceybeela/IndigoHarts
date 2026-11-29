@@ -4,8 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { createCleaningJobSchema } from '@indigo-harts/types';
-import { useProperties } from '@indigo-harts/hooks';
-import { useCreateJob } from '@indigo-harts/hooks';
+import { useProperties, useCreateJob, useAuth } from '@indigo-harts/hooks';
 import { useStays } from '@/hooks/use-stays';
 import { useEmployees } from '@/hooks/use-employees';
 import { toast } from 'sonner';
@@ -20,6 +19,7 @@ export default function NewJobPage() {
   const { data: properties = [] } = useProperties();
   const { data: stays = [] } = useStays();
   const { data: employees = [] } = useEmployees();
+  const { client } = useAuth();
   const createJob = useCreateJob();
 
   const { control, handleSubmit, watch } = useForm<CreateCleaningJob>({
@@ -41,6 +41,26 @@ export default function NewJobPage() {
     try {
       await createJob.mutateAsync(data);
       toast.success('Job created (checklists copied from templates)');
+
+      // Send push notification to assigned employee
+      if (data.assigned_employee_id) {
+        const property = (properties as Property[]).find(
+          (p) => p.id === data.property_id
+        );
+        client.functions
+          .invoke('send-push-notification', {
+            body: {
+              userId: data.assigned_employee_id,
+              title: 'New Job Assigned',
+              body: `You have a new cleaning job${property ? ` at ${property.name}` : ''} on ${data.scheduled_date}`,
+              data: { type: 'job_assigned' },
+            },
+          })
+          .catch(() => {
+            // Push notification failure shouldn't block the flow
+          });
+      }
+
       router.push('/jobs');
     } catch {
       toast.error('Failed to create job');

@@ -1,7 +1,13 @@
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { createRequire } from 'module';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const require = createRequire(import.meta.url);
+
+// Resolve package directories from wherever pnpm actually installed them
+const resolvePackageDir = (pkg) =>
+  path.dirname(require.resolve(`${pkg}/package.json`));
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -16,12 +22,9 @@ const nextConfig = {
     // Workaround for Node 23 + webpack 5.90 "Unexpected end of JSON input"
     config.optimization.concatenateModules = false;
 
-    const webReact = path.resolve(__dirname, 'node_modules/react');
-    const webReactDom = path.resolve(__dirname, 'node_modules/react-dom');
-    const webReactQuery = path.resolve(
-      __dirname,
-      'node_modules/@tanstack/react-query'
-    );
+    const webReact = resolvePackageDir('react');
+    const webReactDom = resolvePackageDir('react-dom');
+    const webReactQuery = resolvePackageDir('@tanstack/react-query');
 
     // Deduplicate @tanstack/react-query globally so all packages share
     // the same QueryClient context.

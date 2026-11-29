@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/ui/page-header';
 import { Button } from '@/components/ui/button';
 import { DataTable, type Column } from '@/components/ui/data-table';
 import { toast } from 'sonner';
+import { Pencil } from 'lucide-react';
 import type { User } from '@indigo-harts/types';
 
 export default function EmployeesPage() {
@@ -63,6 +64,21 @@ export default function EmployeesPage() {
         </button>
       ),
     },
+    {
+      key: 'actions',
+      header: '',
+      render: (e) => (
+        <button
+          onClick={(ev) => {
+            ev.stopPropagation();
+            router.push(`/employees/${e.id}/edit`);
+          }}
+          className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+        >
+          <Pencil className="h-4 w-4" />
+        </button>
+      ),
+    },
   ];
 
   return (
@@ -83,6 +99,7 @@ export default function EmployeesPage() {
         keyExtractor={(e) => e.id}
         loading={isLoading}
         emptyMessage="No employees found"
+        onRowClick={(e) => router.push(`/employees/${e.id}/edit`)}
       />
     </div>
   );

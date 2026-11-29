@@ -26,6 +26,11 @@ const statusConfig: Record<string, { bg: string; text: string; label: string }> 
     text: 'text-green-700',
     label: 'Completed',
   },
+  [JobStatus.Declined]: {
+    bg: 'bg-red-100',
+    text: 'text-red-700',
+    label: 'Declined',
+  },
 };
 
 export function StatusBadge({ status }: StatusBadgeProps) {

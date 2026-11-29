@@ -7,6 +7,7 @@ import {
   getMyCompletedJobs,
   createCleaningJob,
   updateJobStatus,
+  declineJob,
 } from '@indigo-harts/services';
 import type { CreateCleaningJob, JobStatus } from '@indigo-harts/types';
 
@@ -77,6 +78,19 @@ export function useUpdateJobStatus() {
       queryClient.invalidateQueries({ queryKey: ['cleaning-jobs'] });
       queryClient.invalidateQueries({ queryKey: ['my-jobs'] });
       queryClient.invalidateQueries({ queryKey: ['my-completed-jobs'] });
+    },
+  });
+}
+
+export function useDeclineJob() {
+  const { client, user } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason?: string }) =>
+      declineJob(client, id, user!.id, reason),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['cleaning-jobs'] });
+      queryClient.invalidateQueries({ queryKey: ['my-jobs'] });
     },
   });
 }

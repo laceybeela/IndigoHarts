@@ -49,9 +49,25 @@ export async function getMyCompletedJobs(client: SupabaseClient, userId: string)
 }
 
 export async function createCleaningJob(client: SupabaseClient, job: CreateCleaningJob) {
+  // Check for same-day turnover: a checkout and checkin at the same property on the same date
+  let isSameDayTurnover = false;
+  if (job.property_id && job.scheduled_date) {
+    const { data: stays } = await client
+      .from('stays')
+      .select('id, check_in_date, check_out_date')
+      .eq('property_id', job.property_id)
+      .or(`check_in_date.eq.${job.scheduled_date},check_out_date.eq.${job.scheduled_date}`);
+
+    if (stays && stays.length >= 2) {
+      const hasCheckout = stays.some((s) => s.check_out_date === job.scheduled_date);
+      const hasCheckin = stays.some((s) => s.check_in_date === job.scheduled_date);
+      isSameDayTurnover = hasCheckout && hasCheckin;
+    }
+  }
+
   const { data, error } = await client
     .from('cleaning_jobs')
-    .insert(job)
+    .insert({ ...job, is_same_day_turnover: isSameDayTurnover })
     .select()
     .single();
   if (error) throw error;
@@ -82,6 +98,7 @@ export async function updateJobStatus(client: SupabaseClient, id: string, status
     accepted: 'accepted_at',
     in_progress: 'started_at',
     completed: 'completed_at',
+    declined: 'declined_at',
   };
 
   const updates: Record<string, unknown> = { status };
@@ -96,6 +113,19 @@ export async function updateJobStatus(client: SupabaseClient, id: string, status
     .single();
   if (error) throw error;
   return data;
+}
+
+export async function declineJob(client: SupabaseClient, id: string, userId: string, reason?: string) {
+  const { error } = await client
+    .from('cleaning_jobs')
+    .update({
+      status: 'declined',
+      declined_at: new Date().toISOString(),
+      declined_by: userId,
+      decline_reason: reason || null,
+    })
+    .eq('id', id);
+  if (error) throw error;
 }
 
 export async function deleteCleaningJob(client: SupabaseClient, id: string) {
