@@ -86,9 +86,6 @@ importers:
       react:
         specifier: ^19.1.0
         version: 19.1.0
-      react-dom:
-        specifier: 19.1.0
-        version: 19.1.0(react@19.1.0)
       react-hook-form:
         specifier: ^7.54.0
         version: 7.79.0(react@19.1.0)
