@@ -83,14 +83,6 @@ export default function JobsPage() {
       render: (j) => j.assigned_employee?.name || 'Unassigned',
     },
     {
-      key: 'guest',
-      header: 'Guest',
-      render: (j) =>
-        j.stay?.guest
-          ? `${j.stay.guest.first_name} ${j.stay.guest.last_name}`
-          : '—',
-    },
-    {
       key: 'status',
       header: 'Status',
       render: (j) => <StatusBadge status={j.status} />,

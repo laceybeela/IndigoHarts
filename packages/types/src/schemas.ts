@@ -193,6 +193,9 @@ export const cleaningJobSchema = z.object({
   assigned_employee_id: z.string().uuid().nullable(),
   scheduled_date: z.string(),
   status: z.nativeEnum(JobStatus),
+  is_same_day_turnover: z.boolean(),
+  checkout_time: z.string().nullable(),
+  checkin_time: z.string().nullable(),
   assigned_at: z.string().nullable(),
   accepted_at: z.string().nullable(),
   started_at: z.string().nullable(),
@@ -203,15 +206,20 @@ export const cleaningJobSchema = z.object({
 
 export const createCleaningJobSchema = z.object({
   property_id: z.string().uuid('Property is required'),
-  stay_id: z.string().uuid().nullable().optional(),
   assigned_employee_id: z.string().uuid().nullable().optional(),
   scheduled_date: z.string().min(1, 'Scheduled date is required'),
+  is_same_day_turnover: z.boolean().default(false),
+  checkout_time: z.string().nullable().optional(),
+  checkin_time: z.string().nullable().optional(),
 });
 
 export const updateCleaningJobSchema = z.object({
   assigned_employee_id: z.string().uuid().nullable().optional(),
   scheduled_date: z.string().optional(),
   status: z.nativeEnum(JobStatus).optional(),
+  is_same_day_turnover: z.boolean().optional(),
+  checkout_time: z.string().nullable().optional(),
+  checkin_time: z.string().nullable().optional(),
 });
 
 // ==================== Job Checklists ====================

@@ -113,14 +113,32 @@ export default function JobDetailPage() {
                 {j.assigned_employee?.name || 'Unassigned'}
               </dd>
             </div>
-            <div className="flex justify-between">
-              <dt className="text-gray-500">Guest</dt>
-              <dd className="font-medium text-gray-900">
-                {j.stay?.guest
-                  ? `${j.stay.guest.first_name} ${j.stay.guest.last_name}`
-                  : '—'}
-              </dd>
-            </div>
+            {j.is_same_day_turnover && (
+              <div className="flex justify-between items-center">
+                <dt className="text-gray-500">Turnover</dt>
+                <dd>
+                  <span className="inline-flex items-center rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-700">
+                    Same-Day Turnover
+                  </span>
+                </dd>
+              </div>
+            )}
+            {j.is_same_day_turnover && (j as CleaningJobWithRelations & { checkout_time?: string | null }).checkout_time && (
+              <div className="flex justify-between">
+                <dt className="text-gray-500">Checkout</dt>
+                <dd className="font-medium text-gray-900">
+                  {new Date(`1970-01-01T${(j as CleaningJobWithRelations & { checkout_time: string }).checkout_time}`).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+                </dd>
+              </div>
+            )}
+            {j.is_same_day_turnover && (j as CleaningJobWithRelations & { checkin_time?: string | null }).checkin_time && (
+              <div className="flex justify-between">
+                <dt className="text-gray-500">Check-in</dt>
+                <dd className="font-medium text-gray-900">
+                  {new Date(`1970-01-01T${(j as CleaningJobWithRelations & { checkin_time: string }).checkin_time}`).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+                </dd>
+              </div>
+            )}
             {j.accepted_at && (
               <div className="flex justify-between">
                 <dt className="text-gray-500">Accepted</dt>

@@ -70,12 +70,6 @@ function JobCard({ job }: { job: CleaningJobWithRelations }) {
           </View>
         )}
 
-        {job.stay?.guest && (
-          <Text className="mt-2 font-poppins-regular text-sm text-gray-600">
-            Guest: {job.stay.guest.first_name} {job.stay.guest.last_name}
-          </Text>
-        )}
-
         {progress.total > 0 && (
           <View className="mt-3">
             <View className="flex-row items-center justify-between">

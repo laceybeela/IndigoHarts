@@ -49,25 +49,16 @@ export async function getMyCompletedJobs(client: SupabaseClient, userId: string)
 }
 
 export async function createCleaningJob(client: SupabaseClient, job: CreateCleaningJob) {
-  // Check for same-day turnover: a checkout and checkin at the same property on the same date
-  let isSameDayTurnover = false;
-  if (job.property_id && job.scheduled_date) {
-    const { data: stays } = await client
-      .from('stays')
-      .select('id, check_in_date, check_out_date')
-      .eq('property_id', job.property_id)
-      .or(`check_in_date.eq.${job.scheduled_date},check_out_date.eq.${job.scheduled_date}`);
-
-    if (stays && stays.length >= 2) {
-      const hasCheckout = stays.some((s) => s.check_out_date === job.scheduled_date);
-      const hasCheckin = stays.some((s) => s.check_in_date === job.scheduled_date);
-      isSameDayTurnover = hasCheckout && hasCheckin;
-    }
-  }
-
   const { data, error } = await client
     .from('cleaning_jobs')
-    .insert({ ...job, is_same_day_turnover: isSameDayTurnover })
+    .insert({
+      property_id: job.property_id,
+      assigned_employee_id: job.assigned_employee_id,
+      scheduled_date: job.scheduled_date,
+      is_same_day_turnover: job.is_same_day_turnover ?? false,
+      checkout_time: job.checkout_time ?? null,
+      checkin_time: job.checkin_time ?? null,
+    })
     .select()
     .single();
   if (error) throw error;

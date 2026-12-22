@@ -8,11 +8,8 @@ import {
   LayoutDashboard,
   Briefcase,
   Home,
-  Users,
-  CalendarCheck,
   UserCog,
   CalendarDays,
-  MessageSquare,
   Settings,
   LogOut,
 } from 'lucide-react';
@@ -21,11 +18,8 @@ const navItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/jobs', label: 'Jobs', icon: Briefcase },
   { href: '/properties', label: 'Properties', icon: Home },
-  { href: '/guests', label: 'Guests', icon: Users },
-  { href: '/stays', label: 'Stays', icon: CalendarCheck },
   { href: '/employees', label: 'Employees', icon: UserCog },
   { href: '/availability', label: 'Availability', icon: CalendarDays },
-  { href: '/sms', label: 'SMS', icon: MessageSquare },
   { href: '/settings', label: 'Settings', icon: Settings },
 ];
 

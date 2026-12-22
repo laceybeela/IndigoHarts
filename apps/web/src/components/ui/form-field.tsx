@@ -9,7 +9,7 @@ interface FormFieldProps<T extends FieldValues> {
   control: Control<T>;
   name: Path<T>;
   label: string;
-  type?: 'text' | 'email' | 'password' | 'number' | 'date' | 'select' | 'textarea';
+  type?: 'text' | 'email' | 'password' | 'number' | 'date' | 'time' | 'select' | 'textarea';
   placeholder?: string;
   options?: { value: string; label: string }[];
 }

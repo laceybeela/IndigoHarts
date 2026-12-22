@@ -152,13 +152,28 @@ export default function JobDetailScreen() {
         )}
 
         {/* Same-Day Turnover Badge */}
-        {(job as Record<string, unknown>).is_same_day_turnover && (
-          <View className="mt-4 items-center rounded-[12px] bg-orange-50 px-4 py-2.5">
-            <Text className="font-poppins-semibold text-sm text-orange-700">
-              Same-Day Turnover
-            </Text>
-          </View>
-        )}
+        {(job as Record<string, unknown>).is_same_day_turnover && (() => {
+          const checkoutTime = (job as Record<string, unknown>).checkout_time as string | null;
+          const checkinTime = (job as Record<string, unknown>).checkin_time as string | null;
+          return (
+            <View className="mt-4 items-center rounded-[12px] bg-orange-50 px-4 py-2.5">
+              <Text className="font-poppins-semibold text-sm text-orange-700">
+                Same-Day Turnover
+              </Text>
+              {(checkoutTime || checkinTime) && (
+                <Text className="mt-1 font-poppins-regular text-xs text-orange-600">
+                  {checkoutTime
+                    ? `Checkout: ${new Date(`1970-01-01T${checkoutTime}`).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`
+                    : ''}
+                  {checkoutTime && checkinTime ? '  ·  ' : ''}
+                  {checkinTime
+                    ? `Check-in: ${new Date(`1970-01-01T${checkinTime}`).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`
+                    : ''}
+                </Text>
+              )}
+            </View>
+          );
+        })()}
 
         {/* Job Info */}
         <Card className="mt-4">
@@ -169,9 +184,6 @@ export default function JobDetailScreen() {
             <StatusBadge status={job.status} />
           </View>
           <InfoRow label="Scheduled" value={formatDate(job.scheduled_date)} />
-          {job.stay?.guest && (
-            <InfoRow label="Guest" value={`${job.stay.guest.first_name} ${job.stay.guest.last_name}`} />
-          )}
           <InfoRow label="Accepted" value={formatDateTime(job.accepted_at)} />
           <InfoRow label="Started" value={formatDateTime(job.started_at)} />
           <InfoRow label="Completed" value={formatDateTime(job.completed_at)} />
